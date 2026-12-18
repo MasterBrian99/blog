@@ -5,7 +5,7 @@ updated: 2026-08-15
 description: 'What epsilon, sensitivity, and privacy budgets actually mean when you publish aggregate statistics'
 tags: [Differential Privacy,Privacy Engineering,Statistical Anonymization,Data Science]
 image: "../../assets/images/post-covers/differential-privacy-and-how-mathematical-noise-guarantees-individual-anonymity-cover.jpg"
-category: 'Privacy Engineering'
+category: 'Privacy'
 draft: false 
 ---
 
