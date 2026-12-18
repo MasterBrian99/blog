@@ -1,4 +1,5 @@
 ---
+
 title: Manage Your Own Applications Without Local Hardware
 published: 2025-03-31
 updated: 2025-03-31
@@ -6,7 +7,7 @@ description: 'An Introduction to Cloud Self-Hosting: Part 1 of the Series'
 tags: [Self Hosting,Cloud,Selfhosting]
 image: "../../assets/images/post-covers/introduction-to-cloud-self-hosting-part-1.png"
 category: 'Self Hosting'
-draft: false 
+draft: false
 ---
 
 > Cover image source: [civitai.com](https://civitai.com/images/691782)
@@ -17,16 +18,16 @@ Have you ever wondered people at [Reddit - r/selfhosted/](https://www.reddit.com
 
 If you ask 10 people about `self hosting`, you'll likely get 10 different answers.
 
-*from* [*wikipedia*](https://en.wikipedia.org/wiki/Self-hosting_\(web_services\))*:*
+_from_ [_wikipedia_](https://en.wikipedia.org/wiki/Self-hosting_\(web_services\))_:_
 
 > Self-hosting is the practice of running and maintaining a website or service using a private web server, instead of using a service outside of the administrator's own control. Self-hosting allows users to have more control over their data, privacy, and computing infrastructure, as well as potentially saving costs and improving skills.
 
-*random user from* [*reddit*](https://www.reddit.com/r/selfhosted/comments/75fbmj/comment/do6emp2/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button)*:*
+_random user from_ [_reddit_](https://www.reddit.com/r/selfhosted/comments/75fbmj/comment/do6emp2/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button)_:_
 
 > Selfhosting means that you are running some form of application on your own premises or servers (including virtual servers). Usually it also implies Open-Source and Privacy Selfcontrol.
-> 
+>
 > There aren't any requirements for selfhosting itself. You need to check the apps you want to selfhost to check that.
-> 
+>
 > You can host selfhosted stuff on your own hardware or on a VPS, as far as I am concerned it's the same for most concerns in selfhosting. (If you are privacy concerned you might prefer a physical server you own at some point)
 
 Traditionally, self-hosting implies running applications on your own physical hardware. However, in today's cloud-centric world, the definition has evolved. While strictly speaking, running applications on someone else's hardware (like AWS or Google Cloud) isn't "self-hosting" in the purest sense, it's more accurately termed "self-managed."
@@ -61,12 +62,11 @@ Especially for individuals facing high electricity bills and limited budgets, cl
 
 The foundation of your self-managed cloud environment rests on your choice of cloud provider. This decision impacts everything from cost and performance to the available services and your overall experience.
 
-* Major Cloud Providers (AWS, GCP, Azure): The **BIG** Providers
-    
-* Smaller, Specialized Cloud Providers
-    
-* Renting Servers from a Cloud Provider: Infrastructure as a Service (IaaS)
-    
+- Major Cloud Providers (AWS, GCP, Azure): The **BIG** Providers
+
+- Smaller, Specialized Cloud Providers
+
+- Renting Servers from a Cloud Provider: Infrastructure as a Service (IaaS)
 
 The decision between major and smaller providers depends on your requirements. If you already have an account with a major provider and need its extensive ecosystem, it's a logical choice. However, if you're prioritizing cost-effectiveness, simplicity, and a more focused service offering, smaller providers are worth serious consideration.
 
@@ -74,12 +74,11 @@ The decision between major and smaller providers depends on your requirements. I
 
 To explore smaller cloud providers, here are a couple of starting points:
 
-* [LowEndBox - Cheap VPS, Dedicated Servers and Hosting Deals](https://lowendbox.com/)
-    
-* [LowEndTalk](https://lowendtalk.com/)
-    
-* [LowEndSpirit](https://lowendspirit.com/)
-    
+- [LowEndBox - Cheap VPS, Dedicated Servers and Hosting Deals](https://lowendbox.com/)
+
+- [LowEndTalk](https://lowendtalk.com/)
+
+- [LowEndSpirit](https://lowendspirit.com/)
 
 ## Select a Virtual Machine (VM)
 
@@ -109,16 +108,15 @@ Use monitoring tools to track your server's performance, including CPU usage, RA
 
 # Example Applications that you can self host
 
-* Web servers - [nginx](https://nginx.org/),[caddy](https://caddyserver.com/)
-    
-* Media Servers - [jellyfin](https://jellyfin.org/),[plex](https://www.plex.tv/)
-    
-* Databases - [mysql](https://www.mysql.com/),[postgres](https://www.postgres.org/)
-    
-* Game Servers - minecraft server
-    
-* Automation tools - [nodered](https://nodered.org/),[n8n](https://n8n.io/)
-    
+- Web servers - [nginx](https://nginx.org/),[caddy](https://caddyserver.com/)
+
+- Media Servers - [jellyfin](https://jellyfin.org/),[plex](https://www.plex.tv/)
+
+- Databases - [mysql](https://www.mysql.com/),[postgres](https://www.postgres.org/)
+
+- Game Servers - minecraft server
+
+- Automation tools - [nodered](https://nodered.org/),[n8n](https://n8n.io/)
 
 # Conclusion
 

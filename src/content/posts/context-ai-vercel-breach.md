@@ -1,4 +1,5 @@
 ---
+
 title: How a Third-Party OAuth App Bypassed Vercel's CI/CD Platform Defenses
 published: 2026-04-20
 updated: 2026-04-20
@@ -6,11 +7,8 @@ description: "Recent Context.ai security incident and the vulnerabilities that a
 tags: [Security,Vercel,Context.ai,OAuth,Data Breach]
 image: "../../assets/images/post-covers/context-ai-vercel-breach.png"
 category: 'Security'
-draft: false 
+draft: false
 ---
-
-
-
 
 A [Vercel](http://vercel.com/) employee used an AI meeting assistant called [Context.ai](https://context.ai/) and gave it access to their Google Workspace account. An attacker later used that OAuth token to move through Vercel's internal systems and read customer secrets. The secrets marked as "sensitive" were protected because they were encrypted at rest, but everything else could be read in plain text.
 
@@ -29,7 +27,6 @@ Here’s what happened:
 Vercel described the attacker as highly sophisticated because of how quickly they moved and how well they understood the company’s internal systems.
 
 [Guillermo Rauch](https://x.com/rauchg/status/2045995362499076169) said the attacker moved unusually fast and seemed to know Vercel’s internal architecture very well. He also said the attack may have been significantly sped up by AI.
-
 
 ## What was exposed
 

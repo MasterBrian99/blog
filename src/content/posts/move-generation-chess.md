@@ -1,4 +1,5 @@
 ---
+
 title: Move generation is 1% of the code and 20% of the bugs
 published: 2026-08-01
 updated: 2026-09-17
@@ -6,14 +7,14 @@ description: 'How pseudo legal generation, special case rules, and perft testing
 tags: [Chess,Chess Engine]
 image: "../../assets/images/post-covers/move-generation-chess.png"
 category: 'Chess'
-draft: false 
+draft: false
 ---
 
 > Cover image source: [civitai.com](https://civitai.com/images/5773325)
 
 Let's imagine a scenario, you got a brand new engine and you write a move generater on a afternoon.Maybe a few hundred ines.Knight offsets in a table, bishop rays that slide until they hit something, pawns that push forward. It looks finished. Then you run perft and depth 3 returns 8,913 or some number instead of 8,902 and you spend the next two days hunting eleven phantom moves that should never have existed.
 
-This is the normal arc. Move generation is the first real module in a chess engine that feels deceptively small. In a modern engine it is a few percent of the codebase and well under ten percent of search time CPU. Yet it is the highest bug density code most engine developers will ever write.Big reason for that is the are almost entirely simple *except* for a half-dozen special cases that interact. Pins meet en passant. Castling meets check. Promotion meets capture. Each rule is a paragraph. Their intersection is where engines silently generate illegal moves for months.
+This is the normal arc. Move generation is the first real module in a chess engine that feels deceptively small. In a modern engine it is a few percent of the codebase and well under ten percent of search time CPU. Yet it is the highest bug density code most engine developers will ever write.Big reason for that is the are almost entirely simple _except_ for a half-dozen special cases that interact. Pins meet en passant. Castling meets check. Promotion meets capture. Each rule is a paragraph. Their intersection is where engines silently generate illegal moves for months.
 
 ## Every move your engine must generate
 
@@ -23,12 +24,12 @@ Before thinking about legality, enumerate what exists. Six piece types, but wild
 
 **Queen, rook, bishop.** Sliding pieces. Same loop: step in each direction, emit empty squares, emit the first enemy piece as a capture, stop. The only difference is direction sets. Queen is rook plus bishop. These pieces contribute almost no bugs except through pins, a pinned rook that slides off the pin line is illegal, but the sliding loop itself is correct. If you already have a **Bitboard** and slider attack generation from **Magic Bitboards**, reusing the attack getter for move enumeration keeps the two consistent, which matters more than it sounds.
 
-**Knight.** Eight offsets, bounds checked. No sliding, no special cases. The knight is the only *honest* piece in the engine. If your knight generation is wrong, your board representation is wrong.
+**Knight.** Eight offsets, bounds checked. No sliding, no special cases. The knight is the only _honest_ piece in the engine. If your knight generation is wrong, your board representation is wrong.
 
 **Pawn.** Half the bug surface in one piece. A pawn has five distinct move categories, each with its own precondition:
 
 1. **Single push** - one square forward if empty. White pawns toward rank 8, black toward rank 1. On promotion rank, this push is not one move but four.
-2. **Double push** - two squares forward from the starting rank, if *both* the intermediate and target squares are empty. The intermediate square test is the classic omission.
+2. **Double push** - two squares forward from the starting rank, if _both_ the intermediate and target squares are empty. The intermediate square test is the classic omission.
 3. **Diagonal captures** - one square diagonally forward onto an enemy piece. Again, four moves if the capture lands on the promotion rank.
 4. **En passant** - a diagonal capture onto an empty square, removing an enemy pawn that is not on the destination square, and only immediately after the opponent's double push. The target square is empty. The captured piece is adjacent. Two pawns disappear from one rank. Nothing else in chess behaves like this.
 5. **Promotions** - any pawn move that reaches the last rank must offer four promotion choices: **queen, rook, bishop, knight**. A promotion capture is also a capture. Historically, engines that only generated queen promotions passed shallow perft and failed deeper ones where underpromotions block stalemate or deliver check differently.
@@ -58,11 +59,11 @@ There are two canonical architectures for move generation.
 
 Almost every didactic engine and most production engines start pseudo legal. The reason correctness before performance.
 
-The pseudo legal plus filter approach is *obviously correct* by construction. If your `isAttacked(kingSquare, them)` function is right, no illegal move survives. You do not need to reason about whether your pin detection covers the en passant double pawn disappearance case correctly at generation time, the make move plus attack test will catch it regardless, at the cost of making and unmaking a few illegal moves per node. That cost is small. In the search, ninety percent of pseudo legal moves are legal anyway. The illegal rate spikes only when in check or when pinned, and even then the waste is a constant factor, not an asymptotic one.
+The pseudo legal plus filter approach is _obviously correct_ by construction. If your `isAttacked(kingSquare, them)` function is right, no illegal move survives. You do not need to reason about whether your pin detection covers the en passant double pawn disappearance case correctly at generation time, the make move plus attack test will catch it regardless, at the cost of making and unmaking a few illegal moves per node. That cost is small. In the search, ninety percent of pseudo legal moves are legal anyway. The illegal rate spikes only when in check or when pinned, and even then the waste is a constant factor, not an asymptotic one.
 
 ![Position Showcase](../../assets/images/post-content/move-generation-chess/pseudo legal-vs-legal.png)
 
-The alternative is direct legal generation. This is faster in principle because you never make illegal moves, but it replaces a simple correctness invariant with a distributed one. The pin logic in generation, the check-evasion logic in generation, and the `isAttacked` logic must all agree on geometry. When they disagree, you generate an illegal move *and* you have no single filter to catch it. Bugs become silent search errors rather than perft mismatches.
+The alternative is direct legal generation. This is faster in principle because you never make illegal moves, but it replaces a simple correctness invariant with a distributed one. The pin logic in generation, the check-evasion logic in generation, and the `isAttacked` logic must all agree on geometry. When they disagree, you generate an illegal move _and_ you have no single filter to catch it. Bugs become silent search errors rather than perft mismatches.
 
 The perft function exposes the difference. A legal generator can bulk count at the leaves:
 
@@ -97,7 +98,7 @@ def perft_pseudo_legal(board, depth):
     return nodes
 ```
 
-Note the subtlety: `is_attacked` must be called on the side that just moved, whose king may have moved. Calling it on the wrong color is a bug that passes most positions and fails any with adjacent kings or discovered checks. The pseudo legal loop also reveals the cost: every pseudo legal move is made and unmade at least once. Bulk counting recovers most of the cost by not recursing at `depth == 1`  you return `len(legal_moves)` without making them. Which is the single easiest perft speedup and the only one you need until perft is correct.
+Note the subtlety: `is_attacked` must be called on the side that just moved, whose king may have moved. Calling it on the wrong color is a bug that passes most positions and fails any with adjacent kings or discovered checks. The pseudo legal loop also reveals the cost: every pseudo legal move is made and unmade at least once. Bulk counting recovers most of the cost by not recursing at `depth == 1` you return `len(legal_moves)` without making them. Which is the single easiest perft speedup and the only one you need until perft is correct.
 
 ## Four special cases that ship bugs
 
@@ -152,17 +153,17 @@ Every other capture removes the piece on the destination square. En passant remo
 
 There are three intertwined details:
 
-1. **Representation.** FEN stores the en passant target square. The square *behind* the double pushed pawn, on rank 3 or 6. Your board should store the en passant file (or target square) only when a pawn actually double pushed around an enemy pawn that could capture. Some engines set the ep square unconditionally on any double push. Perft implementations historically do this and compare correctly only because both sides agree, but for hashing correctness you should set it only when an enemy pawn is adjacent. The CPW recommends doing the legality test at double-push time and folding the Zobrist key update there to avoid hashing distinct positions as identical.
+1. **Representation.** FEN stores the en passant target square. The square _behind_ the double pushed pawn, on rank 3 or 6. Your board should store the en passant file (or target square) only when a pawn actually double pushed around an enemy pawn that could capture. Some engines set the ep square unconditionally on any double push. Perft implementations historically do this and compare correctly only because both sides agree, but for hashing correctness you should set it only when an enemy pawn is adjacent. The CPW recommends doing the legality test at double-push time and folding the Zobrist key update there to avoid hashing distinct positions as identical.
 
 2. **Generation.** An en passant capture is pseudo legal if an enemy pawn is adjacent and the ep target square matches. That is trivial.
 
-3. **Legality filtering.** This is where engines fail. An en passant capture can be illegal due to a *horizontal* pin that no other move exhibits. Consider:
+3. **Legality filtering.** This is where engines fail. An en passant capture can be illegal due to a _horizontal_ pin that no other move exhibits. Consider:
 
 ```text
 8/6bb/8/8/R1pP2k1/4P3/P7/K7  b - d3  (after d2-d4)
 ```
 
-If black plays `c4xd3` en passant, both the c4 pawn and the d4 pawn disappear from rank 4, opening a rook line against the king. Neither pawn was pinned vertically. The illegality is only visible after both pawns are removed. A generator that checks "is the moving pawn pinned?" but not "does removing *two* pawns from the same rank expose the king?" will accept this illegal capture. The correct pseudo legal filter catches it automatically: make the double disappearance, then test `isAttacked(king)`. A direct legal generator that filters pinned pieces without considering the captured pawn's square will get it wrong.
+If black plays `c4xd3` en passant, both the c4 pawn and the d4 pawn disappear from rank 4, opening a rook line against the king. Neither pawn was pinned vertically. The illegality is only visible after both pawns are removed. A generator that checks "is the moving pawn pinned?" but not "does removing _two_ pawns from the same rank expose the king?" will accept this illegal capture. The correct pseudo legal filter catches it automatically: make the double disappearance, then test `isAttacked(king)`. A direct legal generator that filters pinned pieces without considering the captured pawn's square will get it wrong.
 
 Implementation shape for make/unmake:
 
@@ -233,7 +234,7 @@ def generate_pawn_moves(board, sq, color):
     return moves
 ```
 
-Three notes on this snippet. First, the double push checks the intermediate square `to` - the `is_empty(to)` guard above, and *then* `to2`. Collapsing that into a single "is `to2` empty?" test is wrong. Second, promotion captures where the target is occupied and ep is possible on the same diagonal are distinct; generate both if both conditions hold (rare, but legal). Third, the queen was not always the answer: underpromotion to knight can give check where queen promotion does not, or avoid stalemate. The engine does not get to choose. It must generate all four.
+Three notes on this snippet. First, the double push checks the intermediate square `to` - the `is_empty(to)` guard above, and _then_ `to2`. Collapsing that into a single "is `to2` empty?" test is wrong. Second, promotion captures where the target is occupied and ep is possible on the same diagonal are distinct; generate both if both conditions hold (rare, but legal). Third, the queen was not always the answer: underpromotion to knight can give check where queen promotion does not, or avoid stalemate. The engine does not get to choose. It must generate all four.
 
 ### Double pawn push: the smallest bug with the widest blast radius
 
@@ -241,7 +242,7 @@ The double push rule is one sentence and one bug: the pawn moves two squares for
 
 ## Pins and check: constraints, not generators
 
-A pinned piece cannot move off the pin line, except along it or to capture the pinner. A king in check must get out of check. A common instinct is to write special generators for each case. A pin aware slider loop, a check-evasion generator that knows the three responses (move the king, capture the attacker, block the ray). Those are valid optimizations. They are not required for correctness, and they are a common source of bugs when they become the *only* path.
+A pinned piece cannot move off the pin line, except along it or to capture the pinner. A king in check must get out of check. A common instinct is to write special generators for each case. A pin aware slider loop, a check-evasion generator that knows the three responses (move the king, capture the attacker, block the ray). Those are valid optimizations. They are not required for correctness, and they are a common source of bugs when they become the _only_ path.
 
 The pseudo legal approach treats both as constraints filtered by the same invariant.
 
@@ -364,75 +365,75 @@ The single most useful debugging asset is a set of published perft numbers for p
 
 **Initial position** : `rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1`
 
-| Depth | Nodes | Captures | En passant | Castles | Promotions | Checks |
-| ------: | ------: | ---------: | -----------: | --------: | -----------: | -------: |
-| 1 | 20 | 0 | 0 | 0 | 0 | 0 |
-| 2 | 400 | 0 | 0 | 0 | 0 | 0 |
-| 3 | 8,902 | 34 | 0 | 0 | 0 | 12 |
-| 4 | 197,281 | 1,576 | 0 | 0 | 0 | 469 |
-| 5 | 4,865,609 | 82,719 | 258 | 0 | 0 | 27,351 |
-| 6 | 119,060,324 | 2,812,008 | 5,248 | 0 | 0 | 809,099 |
+| Depth |       Nodes |  Captures | En passant | Castles | Promotions |  Checks |
+| ----: | ----------: | --------: | ---------: | ------: | ---------: | ------: |
+|     1 |          20 |         0 |          0 |       0 |          0 |       0 |
+|     2 |         400 |         0 |          0 |       0 |          0 |       0 |
+|     3 |       8,902 |        34 |          0 |       0 |          0 |      12 |
+|     4 |     197,281 |     1,576 |          0 |       0 |          0 |     469 |
+|     5 |   4,865,609 |    82,719 |        258 |       0 |          0 |  27,351 |
+|     6 | 119,060,324 | 2,812,008 |      5,248 |       0 |          0 | 809,099 |
 
 Higher depths verified by Steven Edwards (Symbolic) through depth 13 and Ankan Banerjee through depth 15 exist but are not needed for move-gen debugging. Depth 5 or 6 from the start position is sufficient to catch most bugs; the breakdown columns (captures, ep, checks) pinpoint which category is wrong.
 
-**Kiwipete** : `r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1`  by Peter McKenzie. Dense with promotions, castling, and pins.
+**Kiwipete** : `r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1` by Peter McKenzie. Dense with promotions, castling, and pins.
 
-| Depth | Nodes | Captures | En passant | Castles | Promotions |
-| ------: | ------: | ---------: | -----------: | --------: | -----------: |
-| 1 | 48 | 8 | 0 | 2 | 0 |
-| 2 | 2,039 | 351 | 1 | 91 | 0 |
-| 3 | 97,862 | 17,102 | 45 | 3,162 | 0 |
-| 4 | 4,085,603 | 757,163 | 1,929 | 128,013 | 15,172 |
-| 5 | 193,690,690 | 35,043,416 | 73,365 | 4,993,637 | 8,392 |
+| Depth |       Nodes |   Captures | En passant |   Castles | Promotions |
+| ----: | ----------: | ---------: | ---------: | --------: | ---------: |
+|     1 |          48 |          8 |          0 |         2 |          0 |
+|     2 |       2,039 |        351 |          1 |        91 |          0 |
+|     3 |      97,862 |     17,102 |         45 |     3,162 |          0 |
+|     4 |   4,085,603 |    757,163 |      1,929 |   128,013 |     15,172 |
+|     5 | 193,690,690 | 35,043,416 |     73,365 | 4,993,637 |      8,392 |
 
 If your engine passes the initial position but fails Kiwipete, the bug is almost certainly castling through check, promotion undercount, or a pin that only manifests when the board is crowded.
 
-**Position 3** : `8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1`  the en passant torture test. Almost every en passant bug, including the double-disappearance discovered check, is exposed here.
+**Position 3** : `8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1` the en passant torture test. Almost every en passant bug, including the double-disappearance discovered check, is exposed here.
 
-| Depth | Nodes | En passant |
-| ------: | ------: | -----------: |
-| 1 | 14 | 0 |
-| 2 | 191 | 0 |
-| 3 | 2,812 | 2 |
-| 4 | 43,238 | 123 |
-| 5 | 674,624 | 1,165 |
-| 6 | 11,030,083 | 33,325 |
+| Depth |      Nodes | En passant |
+| ----: | ---------: | ---------: |
+|     1 |         14 |          0 |
+|     2 |        191 |          0 |
+|     3 |      2,812 |          2 |
+|     4 |     43,238 |        123 |
+|     5 |    674,624 |      1,165 |
+|     6 | 11,030,083 |     33,325 |
 
 **Position 4** : `r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1` promotions and underpromotions with checks.
 
-| Depth | Nodes | Promotions |
-| ------: | ------: | -----------: |
-| 1 | 6 | 0 |
-| 2 | 264 | 48 |
-| 3 | 9,467 | 120 |
-| 4 | 422,333 | 60,032 |
+| Depth |   Nodes | Promotions |
+| ----: | ------: | ---------: |
+|     1 |       6 |          0 |
+|     2 |     264 |         48 |
+|     3 |   9,467 |        120 |
+|     4 | 422,333 |     60,032 |
 
-**Position 5** : `rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8`  discovered checks and double checks. Caught bugs in engines several years old at depth 3.
+**Position 5** : `rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8` discovered checks and double checks. Caught bugs in engines several years old at depth 3.
 
-| Depth | Nodes |
-| ------: | ------: |
-| 1 | 44 |
-| 2 | 1,486 |
-| 3 | 62,379 |
-| 4 | 2,103,487 |
-| 5 | 89,941,194 |
+| Depth |      Nodes |
+| ----: | ---------: |
+|     1 |         44 |
+|     2 |      1,486 |
+|     3 |     62,379 |
+|     4 |  2,103,487 |
+|     5 | 89,941,194 |
 
-**Position 6** : `r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10`  a symmetrical stress test with many captures.
+**Position 6** : `r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10` a symmetrical stress test with many captures.
 
-| Depth | Nodes |
-| ------: | ------: |
-| 1 | 46 |
-| 2 | 2,079 |
-| 3 | 89,890 |
-| 4 | 3,894,594 |
+| Depth |     Nodes |
+| ----: | --------: |
+|     1 |        46 |
+|     2 |     2,079 |
+|     3 |    89,890 |
+|     4 | 3,894,594 |
 
 A seventh, often overlooked, is the ep-discovered-check position from the CPW's en passant discussion, the one with two pawns on the fifth rank and rooks aligned. Keep it in your test suite as a dedicated regression, not just as one node inside a larger perft.
 
-----
+---
 
 ### Divide: how to isolate the first bad move
 
-Perft tells you *that* you are wrong. Divide tells you *where*.
+Perft tells you _that_ you are wrong. Divide tells you _where_.
 
 Divide enumerates the legal moves at the root and prints the perft of each subtree. Stockfish's `go perft 5` on the start position prints 20 lines, one per first move, with node counts like `a2a3: 181046` and `e2e4: 405385`. When your perft diverges, compare your divide output to a reference (Stockfish, qperft by Harm Geert Muller, or `vaulet/perft.txt`). Find the first move where the counts differ. That move's subtree contains the bug.
 
@@ -547,14 +548,14 @@ You do not need to hit a target nps to ship. But for calibration:
 
 The article's title is deliberately provocative. Move generation is 1% of the code and 20% of the bugs, but the per-unit density is higher than that. In a 10k-line engine, move generation plus make/unmake is often 300-500 lines. The bug list from a decade of TalkChess perft threads is almost invariant:
 
-| Symptom | Divide points to | Usual cause |
-| --------- | ----------------- | ------------- |
-| Perft off by small constant at depth 3+ | A single first move's subtree | Missing pawn double-push intermediate check, or missing queenside castling-through-check test |
-| En passant count wrong (or zero when expected) | Position 3, any depth with ep | Captured pawn not removed from correct square; make/unmake asymmetry; ep square set on wrong rank |
-| Castling count wrong | Kiwipete depths 2+ | Rights not cleared on rook capture; king-through-check not tested; path not cleared of pieces |
-| Promotion count wrong or zero | Position 4 depth 2+ | Only queen promotions generated; capture-promotions not expanded to 4 |
-| Perft matches shallow, diverges deep | Kiwipete depth 5 or Position 5 depth 4 | Pinned piece moving off pin line (pseudo legal filter missing or `isAttacked` called on wrong color); double-check not restricted to king moves |
-| Divide diffs alternate signs | Multiple subtrees off in opposite directions | `isAttacked` disagreement between generator and filter, direct legal generator and pseudo legal filter using different attack tables |
+| Symptom                                        | Divide points to                             | Usual cause                                                                                                                                     |
+| ---------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Perft off by small constant at depth 3+        | A single first move's subtree                | Missing pawn double-push intermediate check, or missing queenside castling-through-check test                                                   |
+| En passant count wrong (or zero when expected) | Position 3, any depth with ep                | Captured pawn not removed from correct square; make/unmake asymmetry; ep square set on wrong rank                                               |
+| Castling count wrong                           | Kiwipete depths 2+                           | Rights not cleared on rook capture; king-through-check not tested; path not cleared of pieces                                                   |
+| Promotion count wrong or zero                  | Position 4 depth 2+                          | Only queen promotions generated; capture-promotions not expanded to 4                                                                           |
+| Perft matches shallow, diverges deep           | Kiwipete depth 5 or Position 5 depth 4       | Pinned piece moving off pin line (pseudo legal filter missing or `isAttacked` called on wrong color); double-check not restricted to king moves |
+| Divide diffs alternate signs                   | Multiple subtrees off in opposite directions | `isAttacked` disagreement between generator and filter, direct legal generator and pseudo legal filter using different attack tables            |
 
 Every row in that table is a real engine bug that survived to a release, because perft was not in CI.
 
@@ -568,16 +569,16 @@ Then, and only then, optimize. Cache attack maps if profiling shows `isAttacked`
 
 ## References and Further Reading
 
-| Resource | Type | Why it matters |
-| --- | --- | --- |
-| [Move Generation : Chess Programming Wiki](https://www.chessprogramming.org/Move_Generation) | Documentation | Canonical pseudo legal vs. legal taxonomy, staged and chunk generation patterns |
-| [Perft : Chess Programming Wiki](https://www.chessprogramming.org/Perft) | Documentation | Definition, bulk counting, pseudo legal perft pattern, divide, purposes and known issues |
-| [Perft Results : Chess Programming Wiki](https://www.chessprogramming.org/Perft_Results) | Reference table | Verified node counts and breakdowns for initial position, Kiwipete, Positions 3-6 |
-| [Castling : Chess Programming Wiki](https://www.chessprogramming.org/Castling) | Documentation | Four preconditions, Chess960 distinctions, rights handling |
-| [En passant : Chess Programming Wiki](https://www.chessprogramming.org/En_passant) | Documentation | Target-square model, legality test, the double-disappearance discovered-check trap, IsiChess anecdote |
-| [Pin : Chess Programming Wiki](https://www.chessprogramming.org/Pin) | Documentation | Absolute vs. partial vs. relative pins, relevance to legal generation |
-| [Check : Chess Programming Wiki](https://www.chessprogramming.org/Check) | Documentation | Single vs. double check, detection by last move vs. attack tables, evasion constraints |
-| [Checks and Pinned Pieces (Bitboards) - Chess Programming Wiki](https://www.chessprogramming.org/Checks_and_Pinned_Pieces_%28Bitboards%29) | Documentation | Bitboard attacksToKing and pinned-piece detection via x-ray attacks |
-| [Stockfish : perft command](https://github.com/official-stockfish/Stockfish) | Source / Tool | `go perft` and `go perft <depth>` as the practical divide reference; also qperft by Harm Geert Muller |
-| [vajolet/perft.txt : Marco Belli](https://github.com/elcabesa/vajolet/blob/master/perft.txt) | Reference data | Additional perft positions for fuzzing beyond the CPW set |
-| [perft-random.epd : Marcel van Kervinck](https://www.chessprogramming.org/Perft_Results) | Reference data | Random EPD positions linked from CPW for stress-testing generators |
+| Resource                                                                                                                                   | Type            | Why it matters                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------- |
+| [Move Generation : Chess Programming Wiki](https://www.chessprogramming.org/Move_Generation)                                               | Documentation   | Canonical pseudo legal vs. legal taxonomy, staged and chunk generation patterns                       |
+| [Perft : Chess Programming Wiki](https://www.chessprogramming.org/Perft)                                                                   | Documentation   | Definition, bulk counting, pseudo legal perft pattern, divide, purposes and known issues              |
+| [Perft Results : Chess Programming Wiki](https://www.chessprogramming.org/Perft_Results)                                                   | Reference table | Verified node counts and breakdowns for initial position, Kiwipete, Positions 3-6                     |
+| [Castling : Chess Programming Wiki](https://www.chessprogramming.org/Castling)                                                             | Documentation   | Four preconditions, Chess960 distinctions, rights handling                                            |
+| [En passant : Chess Programming Wiki](https://www.chessprogramming.org/En_passant)                                                         | Documentation   | Target-square model, legality test, the double-disappearance discovered-check trap, IsiChess anecdote |
+| [Pin : Chess Programming Wiki](https://www.chessprogramming.org/Pin)                                                                       | Documentation   | Absolute vs. partial vs. relative pins, relevance to legal generation                                 |
+| [Check : Chess Programming Wiki](https://www.chessprogramming.org/Check)                                                                   | Documentation   | Single vs. double check, detection by last move vs. attack tables, evasion constraints                |
+| [Checks and Pinned Pieces (Bitboards) - Chess Programming Wiki](https://www.chessprogramming.org/Checks_and_Pinned_Pieces_%28Bitboards%29) | Documentation   | Bitboard attacksToKing and pinned-piece detection via x-ray attacks                                   |
+| [Stockfish : perft command](https://github.com/official-stockfish/Stockfish)                                                               | Source / Tool   | `go perft` and `go perft <depth>` as the practical divide reference; also qperft by Harm Geert Muller |
+| [vajolet/perft.txt : Marco Belli](https://github.com/elcabesa/vajolet/blob/master/perft.txt)                                               | Reference data  | Additional perft positions for fuzzing beyond the CPW set                                             |
+| [perft-random.epd : Marcel van Kervinck](https://www.chessprogramming.org/Perft_Results)                                                   | Reference data  | Random EPD positions linked from CPW for stress-testing generators                                    |

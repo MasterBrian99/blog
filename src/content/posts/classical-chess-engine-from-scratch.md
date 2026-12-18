@@ -1,4 +1,5 @@
 ---
+
 title: "We Stopped Too Early: Why I'm Building a Classical Chess Engine from Scratch"
 published: 2026-03-28
 updated: 2026-03-28
@@ -6,11 +7,10 @@ description: 'Writing a classical chess engine from ground up'
 tags: [Chess,AI,NNUE,Classical Chess]
 image: "../../assets/images/post-covers/classical-chess-engine-from-scratch.png"
 category: 'Chess'
-draft: false 
+draft: false
 ---
 
 > Cover image source: [civitai.com](https://civitai.com/images/5773325)
-
 
 I've been writing chess engines for few years now. Not playing chess. Writing engines. There's a difference, and it matters for what I'm about to say.
 
@@ -26,11 +26,11 @@ A classical chess engine has two separable components: search and evaluation. Th
 
 **Search** is the process of exploring the game tree. Given a position, the engine generates all legal moves, plays them out, then generates all responses, plays those out, and keeps going until it hits a depth limit or a terminal state. The naive version of this is called minimax: at your turn you pick the move that maximizes your score, at the opponent's turn they pick the move that minimizes your score. The score propagates back up the tree.
 
-If the game tree had branching factor *b* and you searched to depth *d*, the number of nodes you'd need to visit is:
+If the game tree had branching factor _b_ and you searched to depth _d_, the number of nodes you'd need to visit is:
 
 $$N = b^d$$
 
-For chess, *b* is roughly 35 on average. At depth 10, that's 35^10, which is around 2.76 \* 10^15 nodes. On modern hardware doing maybe 10 million nodes per second, that's about 87 years of computation for a single move. Completely unusable.
+For chess, _b_ is roughly 35 on average. At depth 10, that's 35^10, which is around 2.76 \* 10^15 nodes. On modern hardware doing maybe 10 million nodes per second, that's about 87 years of computation for a single move. Completely unusable.
 
 The first major insight that made chess engines practical is alpha-beta pruning. The idea is that you don't need to explore the entire tree. If you're searching a subtree and you find a move that's already worse than something you've already found, you can stop searching that subtree entirely. The opponent would never let you play into it anyway.
 
@@ -59,7 +59,7 @@ function alphabeta(position, depth, alpha, beta, maximizing):
         return value
 ```
 
-In the best case, with perfect move ordering, alpha-beta reduces the effective branching factor from *b* to roughly *sqrt(b)*. For chess that means around 6 instead of 35, which brings depth 10 down to 6^10 = about 60 million nodes. Manageable.
+In the best case, with perfect move ordering, alpha-beta reduces the effective branching factor from _b_ to roughly _sqrt(b)_. For chess that means around 6 instead of 35, which brings depth 10 down to 6^10 = about 60 million nodes. Manageable.
 
 But move ordering matters enormously. If you search the best moves first, you get more pruning. Real engines spend a lot of effort on this: killer moves, history heuristics, static exchange evaluation to order captures. The idea is to search the most promising moves first so alpha-beta cuts off the garbage quickly.
 
@@ -125,15 +125,15 @@ What I keep thinking about is the question it didn't answer.
 
 For years I've had this thought I couldn't shake. It'd come up reading about new NNUE architectures, benchmarking my own engines, or just sitting with a position thinking about what makes it good or bad.
 
-We never really answered the question of what evaluation *is*.
+We never really answered the question of what evaluation _is_.
 
-Every classical engine I've ever read, written, or studied answers the same question: *how good is this position?* It scores material. It looks at pawn structure. It adds something for king safety, checks mobility. Then it sums everything up into a number and says "this position is +1.3 for White." NNUE answers the same question, just with a more expressive function. The question itself never changed.
+Every classical engine I've ever read, written, or studied answers the same question: _how good is this position?_ It scores material. It looks at pawn structure. It adds something for king safety, checks mobility. Then it sums everything up into a number and says "this position is +1.3 for White." NNUE answers the same question, just with a more expressive function. The question itself never changed.
 
 But I keep thinking about how grandmasters actually think. Not how they describe it in chess books, which is often post-hoc rationalization, but what they're actually responding to when they look at a position.
 
 A strong player doesn't look at a position and think "White has a passed pawn worth 0.5 and better king safety worth 0.4." They look at the position and think: "White has a plan. Black is shuffling." Or: "There are six candidate moves for White, but only one of them actually threatens anything. Black has to find that one move or the game is over."
 
-That's a statement about the *structure of the future*, not the *state of the present*. And it's the thing I've never seen formalized in a chess engine.
+That's a statement about the _structure of the future_, not the _state of the present_. And it's the thing I've never seen formalized in a chess engine.
 
 ## The Classical Evaluation Ceiling
 
@@ -147,7 +147,7 @@ Engines handle zugzwang in practice by searching deeply enough that the tree rev
 
 **Quiet maneuvering positions** are harder to articulate but just as real. Sometimes a position is good for one side not because of any feature you can point to, but because they have a long-term plan and the opponent has nothing meaningful to do. The side with a plan is improving their position slowly while the opponent shuffles. Feature-based eval often scores these positions as roughly equal because nothing dramatic is happening, and then the engine is surprised when the slowly improving side converts.
 
-All of these cases have something in common. The feature-based eval is missing information about what *can* be done from the position, not just what *is* in the position. It's evaluating the board state when it should be evaluating the board state's relationship to the future.
+All of these cases have something in common. The feature-based eval is missing information about what _can_ be done from the position, not just what _is_ in the position. It's evaluating the board state when it should be evaluating the board state's relationship to the future.
 
 ## A Different Question
 
@@ -157,7 +157,7 @@ When a grandmaster looks at a position and says "White is clearly better," they'
 
 Information theory has a way to measure this: entropy.
 
-Shannon entropy of a probability distribution *P* over outcomes is:
+Shannon entropy of a probability distribution _P_ over outcomes is:
 
 $$H(P) = -sum_i [ p_i * log2(p_i) ]$$
 
@@ -169,13 +169,13 @@ Here's the thing: low entropy on one side combined with high entropy on the othe
 
 So let me define this more carefully.
 
-For a position *P* and a side *s*, let *M(P, s)* be the set of legal moves for side *s*. For each move *m*, let *v(m)* be a shallow evaluation of the resulting position (using any eval function). Convert these values to a probability distribution using softmax:
+For a position _P_ and a side _s_, let _M(P, s)_ be the set of legal moves for side _s_. For each move _m_, let _v(m)_ be a shallow evaluation of the resulting position (using any eval function). Convert these values to a probability distribution using softmax:
 
 $$q(m) = exp(v(m) / T) / sum_{m' in M} exp(v(m') / T)$$
 
-Here *T* is a temperature parameter controlling how sharply the distribution peaks around the best moves. Low temperature means the distribution concentrates on the top moves. High temperature means it spreads more evenly.
+Here _T_ is a temperature parameter controlling how sharply the distribution peaks around the best moves. Low temperature means the distribution concentrates on the top moves. High temperature means it spreads more evenly.
 
-Now define the positional entropy for side *s* at position *P*:
+Now define the positional entropy for side _s_ at position _P_:
 
 $$H(P, s) = -sum_{m in M(P, s)} [ q(m) * log2(q(m)) ]$$
 
@@ -183,11 +183,11 @@ And define the entropy advantage for the moving side (White, say) over Black:
 
 $$A(P) = H(P, Black) - H(P, White)$$
 
-A positive *A(P)* means Black has higher entropy than White. Black has many options, most of them roughly equal in value, while White's options are more concentrated around a few clearly good moves. This is what "White has a clear plan" looks like mathematically.
+A positive _A(P)_ means Black has higher entropy than White. Black has many options, most of them roughly equal in value, while White's options are more concentrated around a few clearly good moves. This is what "White has a clear plan" looks like mathematically.
 
-A negative *A(P)* means White is the one lost in complexity, which is bad.
+A negative _A(P)_ means White is the one lost in complexity, which is bad.
 
-And crucially, *A(P)* near zero for *both* sides with high individual entropy values means the position is genuinely complicated and roughly equal. *A(P)* near zero with low individual entropy values means both sides have limited options, which is a different kind of equal: quiet, forced, maybe drawish.
+And crucially, _A(P)_ near zero for _both_ sides with high individual entropy values means the position is genuinely complicated and roughly equal. _A(P)_ near zero with low individual entropy values means both sides have limited options, which is a different kind of equal: quiet, forced, maybe drawish.
 
 These four cases correspond to real chess categories that a single material-and-features score completely flattens:
 
@@ -202,44 +202,43 @@ No classical eval I've ever seen gives you that four-way distinction. The standa
 
 ## Handling Depth
 
-One obvious problem: the entropy I defined above is computed over the *immediate* legal moves. That's only one ply deep. Chess is a deep game and shallow entropy might not mean much.
+One obvious problem: the entropy I defined above is computed over the _immediate_ legal moves. That's only one ply deep. Chess is a deep game and shallow entropy might not mean much.
 
-The solution is to recurse. Define the continuation entropy at depth *d*:
+The solution is to recurse. Define the continuation entropy at depth _d_:
 
 $$H_d(P, s) = (1 - lambda) * H_0(P, s) + lambda * E_{m ~ q} [ H_{d-1}(next(P, m), opponent(s)) ]$$
 
 Where:
 
-*   *H\_0(P, s)* is the immediate entropy defined above
-    
-*   *lambda* is a discount factor in (0, 1) controlling how much future entropy matters
-    
-*   The expectation is taken under the move distribution *q*
-    
-*   *next(P, m)* is the position after playing move *m*
-    
-*   *opponent(s)* flips the side
-    
+-   *H\_0(P, s)* is the immediate entropy defined above
 
-This is a recursive definition. At depth 0, you just use the immediate move entropy. At depth *d*, you take the immediate entropy and blend it with the expected future entropy of the positions you'll reach.
+-   _lambda_ is a discount factor in (0, 1) controlling how much future entropy matters
 
-The discount factor *lambda* is important. It controls how much weight you give to future positions versus the current one. High *lambda* means the engine is forward-looking. Low *lambda* means it's more focused on immediate structure.
+-   The expectation is taken under the move distribution _q_
+
+-   _next(P, m)_ is the position after playing move _m_
+
+-   _opponent(s)_ flips the side
+
+This is a recursive definition. At depth 0, you just use the immediate move entropy. At depth _d_, you take the immediate entropy and blend it with the expected future entropy of the positions you'll reach.
+
+The discount factor _lambda_ is important. It controls how much weight you give to future positions versus the current one. High _lambda_ means the engine is forward-looking. Low _lambda_ means it's more focused on immediate structure.
 
 There's a connection here to temporal difference learning in reinforcement learning: the discounted sum of future rewards. Except here the "reward" is entropy, not a win/loss signal.
 
-In practice, computing this exactly is expensive. You can't afford to recurse deeply on every node during search. The implementation approach I'm planning uses approximations: sample a subset of continuations under the distribution *q* rather than exhaustively branching, cache computed entropy values in an extended transposition table, and use the shallow version at leaf nodes while using the deeper version at root and early nodes.
+In practice, computing this exactly is expensive. You can't afford to recurse deeply on every node during search. The implementation approach I'm planning uses approximations: sample a subset of continuations under the distribution _q_ rather than exhaustively branching, cache computed entropy values in an extended transposition table, and use the shallow version at leaf nodes while using the deeper version at root and early nodes.
 
 ## The Zugzwang Case, Formally
 
 Here's how the formalism handles zugzwang. And I think it actually gets it right.
 
-In zugzwang, any move the side to move makes is worse than passing. That means if White is in zugzwang, all of White's moves lead to positions that are better for Black. Formally, *v(m)* is low (bad for White) for every *m* in *M(P, White)*.
+In zugzwang, any move the side to move makes is worse than passing. That means if White is in zugzwang, all of White's moves lead to positions that are better for Black. Formally, _v(m)_ is low (bad for White) for every _m_ in _M(P, White)_.
 
-In this case, the softmax distribution *q* over White's moves is high entropy but with all values low. All options are roughly equally bad. The entropy is high not because White has many good choices but because White has many equally terrible ones.
+In this case, the softmax distribution _q_ over White's moves is high entropy but with all values low. All options are roughly equally bad. The entropy is high not because White has many good choices but because White has many equally terrible ones.
 
-But the key is what this does to the entropy advantage *A(P)*. Black, in the same position (before White moves), has options that avoid zugzwang entirely: they can play any move that maintains the zugzwang structure. Their distribution *q* is concentrated on those moves. *H(P, Black)* is low.
+But the key is what this does to the entropy advantage _A(P)_. Black, in the same position (before White moves), has options that avoid zugzwang entirely: they can play any move that maintains the zugzwang structure. Their distribution _q_ is concentrated on those moves. _H(P, Black)_ is low.
 
-So *A(P) = H(P, Black) - H(P, White)* is large and negative: Black has low entropy (clear plan: maintain zugzwang) while White has high entropy (many moves, all bad). This correctly identifies that White is in trouble, which is exactly what zugzwang means.
+So _A(P) = H(P, Black) - H(P, White)_ is large and negative: Black has low entropy (clear plan: maintain zugzwang) while White has high entropy (many moves, all bad). This correctly identifies that White is in trouble, which is exactly what zugzwang means.
 
 A classical eval looking at the same position might see material equality and no obvious features pointing to a winner. The entropy eval sees the structure of the future and gets the right answer.
 
@@ -261,7 +260,7 @@ I'm an engineer. I like CPUs. That's not a philosophical position, it's just wha
 
 There's a version of this field that went: CPUs got fast, then we made classical engines, then we added neural nets, now GPUs do most of the interesting work. And that arc makes sense commercially and competitively. But I find myself not very interested in the GPU side of things. Not because it's wrong or unimportant, it clearly works, but because I want to see how far pure logic on a CPU can go when you change the underlying assumptions.
 
-NNUE is extraordinary but it's also a black box. The net learns something, it improves position scores, we can verify it's better but we can't say *why* in any satisfying human-readable way. You can probe the activations, you can do ablation studies, but you can't look at a position and trace through why the eval is +1.3. The number comes from a matrix multiply chain that encodes everything and explains nothing.
+NNUE is extraordinary but it's also a black box. The net learns something, it improves position scores, we can verify it's better but we can't say _why_ in any satisfying human-readable way. You can probe the activations, you can do ablation studies, but you can't look at a position and trace through why the eval is +1.3. The number comes from a matrix multiply chain that encodes everything and explains nothing.
 
 I want to build something where the reasoning is inspectable. Where you can look at a position, ask "why does the engine think White is better here," and get an answer that points to the structure of the future: "White's moves concentrate around three forced continuations, Black has twelve roughly equal options that are all slightly bad, and the recursive entropy projects that this asymmetry grows over the next four plies."
 
@@ -277,14 +276,13 @@ The claim is: **positional advantage in chess is better modeled as future option
 
 That's testable. I'm going to construct specific position classes where this should hold:
 
-*   Zugzwang positions from endgame tablebases (ground truth: one side loses with the move)
-    
-*   Known fortress positions (ground truth: drawn despite material imbalance)
-    
-*   Quiet strategic positions from grandmaster games where one side maneuvers for 15-20 moves without material change before converting
-    
-*   Positions just before tactical combinations, where the entropy asymmetry should spike before the classical score changes
-    
+-   Zugzwang positions from endgame tablebases (ground truth: one side loses with the move)
+
+-   Known fortress positions (ground truth: drawn despite material imbalance)
+
+-   Quiet strategic positions from grandmaster games where one side maneuvers for 15-20 moves without material change before converting
+
+-   Positions just before tactical combinations, where the entropy asymmetry should spike before the classical score changes
 
 For each class, I'll compare the entropy eval against classical feature eval (not NNUE, that's a different comparison) and measure how well each predicts the ground truth outcome.
 
@@ -306,7 +304,7 @@ The main implementation risk is computational cost. Entropy computation at each 
 
 The way I'm thinking about handling this: use entropy eval only at nodes above a certain depth threshold, fall back to a fast classical eval at leaf nodes, and use the entropy estimate as a signal for search extension rather than leaf evaluation. A position with extreme entropy asymmetry gets searched deeper automatically. This is analogous to how check extensions work in standard engines: the search structure uses a cheap signal to decide where to look harder.
 
-* * *
+---
 
 I don't know if this works yet. I think it does, but I've been wrong about engine ideas before. What I do know is that nobody has tried it, and after ten years in this space, that's enough reason to try.
 
