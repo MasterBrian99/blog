@@ -1,16 +1,16 @@
 ---
+
 title: "TanStack npm Supply Chain Attack: What Happened and What Engineers Should Do"
 published: 2026-05-13
 updated: 2026-05-13
-description: "A coordinated compromise hit @tanstack/*, @mistralai/*, @uipath/* and more - here's the technical breakdown and defensive guidance."
+description: "A coordinated compromise hit @tanstack/_, @mistralai/_, @uipath/* and more - here's the technical breakdown and defensive guidance."
 tags: [Security,TanStack,npm,Supply Chain Attack]
 image: "../../assets/images/post-covers/tan-stack-npm-supply-chain-attack.webp"
 category: 'Security'
-draft: false 
+draft: false
 ---
 
 > Cover image source: [lexica.art](https://lexica.art/prompt/6cbeeeb6-4c44-4677-bd29-480a3e4013f2)
-
 
 A coordinated supply chain attack published malicious versions of over 170 npm packages and 2 PyPI packages on May 11–12, 2026, hitting organizations including TanStack, Mistral AI, UiPath, and OpenSearch. The campaign, tracked as "mini-shai-hulud" by StepSecurity and Socket Security is one of the largest registry poisoning events observed in 2026 and the first to span both npm and PyPI in a single operation.
 
@@ -70,18 +70,17 @@ The PyPI packages use a different delivery mechanism. On import, a Python droppe
 
 # Who Is Affected
 
-
 The attack hit over 170 npm packages across multiple organizations. The major affected packages include:
 
-| Package | Downloads | Risk |
-|---|---|---|
-| `@tanstack/react-router` | 3M+ weekly | CI credential theft |
-| `@tanstack/vue-router` | Widely used | CI credential theft |
-| `@opensearch-project/opensearch` | 1.3M weekly | CI credential theft |
-| `@uipath/robot` | Enterprise RPA | Credential theft |
-| `@mistralai/mistralai` (npm) | SDK consumers | Credential theft |
-| `mistralai` (PyPI) | Python SDK | Credential theft |
-| `guardrails-ai` (PyPI) | ML validation | Credential theft |
+| Package                          | Downloads      | Risk                |
+| -------------------------------- | -------------- | ------------------- |
+| `@tanstack/react-router`         | 3M+ weekly     | CI credential theft |
+| `@tanstack/vue-router`           | Widely used    | CI credential theft |
+| `@opensearch-project/opensearch` | 1.3M weekly    | CI credential theft |
+| `@uipath/robot`                  | Enterprise RPA | Credential theft    |
+| `@mistralai/mistralai` (npm)     | SDK consumers  | Credential theft    |
+| `mistralai` (PyPI)               | Python SDK     | Credential theft    |
+| `guardrails-ai` (PyPI)           | ML validation  | Credential theft    |
 
 Patched versions have been published for all affected packages. TanStack's security advisory lists specific affected and patched versions per package.
 

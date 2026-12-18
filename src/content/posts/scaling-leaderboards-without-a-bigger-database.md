@@ -1,4 +1,5 @@
 ---
+
 title: Scaling Leaderboards Without a Bigger Database
 published: 2026-08-26
 updated: 2026-08-26
@@ -6,12 +7,12 @@ description: 'What one ORDER BY really costs, and the ladder that fixes it: cove
 tags: [Database,Scalability,Performance]
 image: "../../assets/images/post-covers/scaling-leaderboards-without-a-bigger-database.png"
 category: 'Database'
-draft: false 
+draft: false
 ---
 
 > Cover image source: [civitai.com](https://civitai.com/images/40995356)
 
-*What one `ORDER BY` really costs, and the ladder that fixes it: covering indexes, materialized views, and Redis sorted sets.*
+_What one `ORDER BY` really costs, and the ladder that fixes it: covering indexes, materialized views, and Redis sorted sets._
 
 # The page that arrives at 3 AM
 
@@ -142,11 +143,7 @@ How the two stores stay in sync is a design decision with three common answers. 
 
 Put the rungs together and the architecture is unglamorous, which is the point. The same layered shape shows up across production write-ups, from [DevOps.dev's scalable leaderboard design](https://blog.devops.dev/leaderboard-system-build-a-scalable-design-for-millions-of-users-810c582cf381) to Encore's guide:
 
-
-
 ![scalable leaderboard design](../../assets/images/post-content/scaling-leaderboards-without-a-bigger-database/image1.png)
-
-
 
 Reads hit the sorted set first. A miss or a cold cache falls back to Postgres, and the fallback is a replica, not the primary; the [replication docs](https://www.postgresql.org/docs/current/high-availability.html) cover the read-only-server pattern, and the hard part of replication is always write propagation, which a leaderboard keeps small and batchable. Writes never touch the primary one row at a time. They land in a queue and a worker applies them as batched upserts with best-score semantics:
 
@@ -172,13 +169,13 @@ The diagram hides a few failure modes, so name them. Reindex lag means Redis can
 
 # Which rung to stand on
 
-| Approach | Top-N read | Any player's rank | Freshness | Fits |
-|---|---|---|---|---|
-| Plain SQL | O(N) scan | O(N) count | live | local dev, tiny boards |
-| Covering index | 0.05 ms measured | grows with rank | live | boards to a few hundred thousand players |
-| Materialized view | precomputed | precomputed | refresh interval | snapshots, internal boards |
-| Redis sorted set | O(log N + 100) | O(log N) | sync lag | rank-heavy boards at millions of players |
-| Full hybrid | indexed and cached | O(log N) | write-behind lag | production global boards |
+| Approach          | Top-N read         | Any player's rank | Freshness        | Fits                                     |
+| ----------------- | ------------------ | ----------------- | ---------------- | ---------------------------------------- |
+| Plain SQL         | O(N) scan          | O(N) count        | live             | local dev, tiny boards                   |
+| Covering index    | 0.05 ms measured   | grows with rank   | live             | boards to a few hundred thousand players |
+| Materialized view | precomputed        | precomputed       | refresh interval | snapshots, internal boards               |
+| Redis sorted set  | O(log N + 100)     | O(log N)          | sync lag         | rank-heavy boards at millions of players |
+| Full hybrid       | indexed and cached | O(log N)          | write-behind lag | production global boards                 |
 
 Start at the bottom rung and climb only when a measured number tells you to. An indexed top-100 with a five-second cache handles more traffic than most boards ever see; Encore's measured 0.17 ms per top-100 read on [plain Postgres](https://encore.dev/articles/gaming-leaderboard-backend) is the number to keep in mind before adding infrastructure. The sorted set earns its place when "where am I" at arbitrary depth becomes hot, not because a leaderboard sounds like it should scale.
 

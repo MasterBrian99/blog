@@ -1,4 +1,5 @@
 ---
+
 title: "How Your Brain Stops Seeing a Monthly Charge"
 published: 2026-10-02
 updated: 2026-10-02
@@ -6,17 +7,16 @@ description: "What the mind does with a charge it never re-decides"
 tags: [Psychology, Consumer Behavior, Subscriptions, Dark Patterns]
 image: "../../assets/images/post-covers/how-your-brain-stops-seeing-a-monthly-charge.jpg"
 category: 'Privacy'
-draft: false 
+draft: false
 ---
 
 > Cover image source: [civitai.com](https://civitai.com/images/49380592)
-
 
 Imagine this scene, it's Sunday afternoon, and Maya finally opens her bank statement after ignoring it for a month. Between the groceries and the train fare she finds eleven small charges that have nothing to do with either. A meditation app she last opened in June. Cloud storage for a laptop she no longer owns. A meal-kit plan she paused, or thought she paused. Three streaming services, one of which she can't even remember signing up for. Total: $217. She sits there doing arithmetic on her fingers, trying to work out how long this has been going on. It has been going on for fourteen months.
 
 Maya is a composite, an illustration rather than a case study. But the situation is common enough that researchers have measured it. In a 2022 survey by C+R Research, Americans guessed they spent about \$86 a month on subscriptions; when they then itemized their recurring charges one by one, the real average came out at $219, more than two and a half times the guess. Almost three quarters said it was easy to forget recurring charges, 42% admitted they had stopped using a service and were still paying for it, and 72% had everything on auto-pay ([C+R Research](https://www.crresearch.com/blog/subscription-service-statistics-and-costs/)).
 
-Notice what the survey actually measured, because it's the interesting part. These were not people who had been tricked into subscriptions they never wanted, or at least not only those people. They were people who had wanted the subscription at some point, made a real decision, and then lost track of it. The decision happened once. The payment kept happening. And nothing in between ever asked the question again: *do you still want this?*
+Notice what the survey actually measured, because it's the interesting part. These were not people who had been tricked into subscriptions they never wanted, or at least not only those people. They were people who had wanted the subscription at some point, made a real decision, and then lost track of it. The decision happened once. The payment kept happening. And nothing in between ever asked the question again: _do you still want this?_
 
 That gap between a single decision and an endless series of payments is the whole business model. Understanding why the gap stays open, why cancelling feels strange and slightly painful, and why the design of the subscription world makes it worse is mostly a matter of four well-studied features of human cognition.
 
@@ -44,9 +44,9 @@ This is also why free trials are such an effective front door. The trial decoupl
 
 Now suppose you do notice the charge, itemize the accounts, and decide something should be cancelled. Why does even a sensible cancellation feel slightly wrong?
 
-Amos Tversky and Daniel Kahneman showed in 1991 that people evaluate outcomes relative to a reference point, and that losses register more strongly than equivalent gains. Their model of riskless choice explains why taking away something you currently have hurts more than gaining the same thing would have pleased you ([Tversky & Kahneman, 1991](https://ideas.repec.org/a/oup/qjecon/v106y1991i4p1039-1061..html)). A subscription you've paid into for two years is, psychologically, part of your endowment. Cancelling doesn't feel like *saving $20*, it feels like *losing the documentaries*, and the loss is the more vivid half of that trade.
+Amos Tversky and Daniel Kahneman showed in 1991 that people evaluate outcomes relative to a reference point, and that losses register more strongly than equivalent gains. Their model of riskless choice explains why taking away something you currently have hurts more than gaining the same thing would have pleased you ([Tversky & Kahneman, 1991](https://ideas.repec.org/a/oup/qjecon/v106y1991i4p1039-1061..html)). A subscription you've paid into for two years is, psychologically, part of your endowment. Cancelling doesn't feel like _saving $20_, it feels like _losing the documentaries_, and the loss is the more vivid half of that trade.
 
-Here's the illustration, and again it's a composite: Sam has a language-learning subscription he last opened in March. When the thought "maybe cancel this" arrives, it immediately produces its counter-argument, and the argument is always the future: *I'll want it again before I move, it's only $12, and then I'd have to redo all my progress.* Notice what each clause does. It converts a present expense into a hypothetical future purchase, compares the two, and finds the future version more appealing. Loss aversion is doing the work: the imagined loss of access is evaluated against an imagined gain, and the loss wins. The subscription survives on the strength of a usage prediction nobody has checked.
+Here's the illustration, and again it's a composite: Sam has a language-learning subscription he last opened in March. When the thought "maybe cancel this" arrives, it immediately produces its counter-argument, and the argument is always the future: _I'll want it again before I move, it's only $12, and then I'd have to redo all my progress._ Notice what each clause does. It converts a present expense into a hypothetical future purchase, compares the two, and finds the future version more appealing. Loss aversion is doing the work: the imagined loss of access is evaluated against an imagined gain, and the loss wins. The subscription survives on the strength of a usage prediction nobody has checked.
 
 Companies understand this, which is why "pause" options are more common than they used to be, and why they're a decent design: pausing sidesteps the loss frame entirely. It also means the re-decision never happens, which is worth remembering before you treat a pause as a solution.
 
@@ -94,13 +94,13 @@ That, finally, is the whole mechanism in one sentence: a recurring charge conver
 
 # References and Further Reading
 
-- Prelec, D., & Loewenstein, G. (1998). [The Red and the Black: Mental Accounting of Savings and Debt](https://pubsonline.informs.org/doi/abs/10.1287/mksc.17.1.4). *Marketing Science*, 17(1), 4.
-- Raghubir, P., & Srivastava, J. (2008). [Monopoly Money: The Effect of Payment Coupling and Form on Spending Behavior](https://psycnet.apa.org/doiLanding?doi=10.1037%2F1076-898X.14.3.213). *Journal of Experimental Psychology: Applied*, 14(3), 213–225.
-- Tversky, A., & Kahneman, D. (1991). [Loss Aversion in Riskless Choice: A Reference-Dependent Model](https://ideas.repec.org/a/oup/qjecon/v106y1991i4p1039-1061..html). *Quarterly Journal of Economics*, 106(4), 1039–1061.
-- Rankin, C. H., et al. (2009). [Habituation Revisited](https://pubmed.ncbi.nlm.nih.gov/18854219/). *Neurobiology of Learning and Memory*, 92(2), 135–138.
-- Simons, D. J., & Chabris, C. F. (1999). [Gorillas in Our Midst](https://pubmed.ncbi.nlm.nih.gov/10694957/). *Perception*, 28(9), 1059–1074.
-- Johnson, E. J., & Goldstein, D. (2003). [Do Defaults Save Lives?](https://pubmed.ncbi.nlm.nih.gov/14631022/) *Science*, 302(5649), 1338–1339.
-- Mathur, A., et al. (2019). [Dark Patterns at Scale: Findings from a Crawl of 11K Shopping Websites](https://arxiv.org/abs/1907.07032). *Proceedings of the ACM on Human-Computer Interaction*, 3 (CSCW).
+- Prelec, D., & Loewenstein, G. (1998). [The Red and the Black: Mental Accounting of Savings and Debt](https://pubsonline.informs.org/doi/abs/10.1287/mksc.17.1.4). _Marketing Science_, 17(1), 4.
+- Raghubir, P., & Srivastava, J. (2008). [Monopoly Money: The Effect of Payment Coupling and Form on Spending Behavior](https://psycnet.apa.org/doiLanding?doi=10.1037%2F1076-898X.14.3.213). _Journal of Experimental Psychology: Applied_, 14(3), 213–225.
+- Tversky, A., & Kahneman, D. (1991). [Loss Aversion in Riskless Choice: A Reference-Dependent Model](https://ideas.repec.org/a/oup/qjecon/v106y1991i4p1039-1061..html). _Quarterly Journal of Economics_, 106(4), 1039–1061.
+- Rankin, C. H., et al. (2009). [Habituation Revisited](https://pubmed.ncbi.nlm.nih.gov/18854219/). _Neurobiology of Learning and Memory_, 92(2), 135–138.
+- Simons, D. J., & Chabris, C. F. (1999). [Gorillas in Our Midst](https://pubmed.ncbi.nlm.nih.gov/10694957/). _Perception_, 28(9), 1059–1074.
+- Johnson, E. J., & Goldstein, D. (2003). [Do Defaults Save Lives?](https://pubmed.ncbi.nlm.nih.gov/14631022/) _Science_, 302(5649), 1338–1339.
+- Mathur, A., et al. (2019). [Dark Patterns at Scale: Findings from a Crawl of 11K Shopping Websites](https://arxiv.org/abs/1907.07032). _Proceedings of the ACM on Human-Computer Interaction_, 3 (CSCW).
 - C+R Research. [Subscription Service Statistics and Costs](https://www.crresearch.com/blog/subscription-service-statistics-and-costs/).
 - Federal Trade Commission. [$2.5 Billion Settlement Against Amazon](https://www.ftc.gov/news-events/news/press-releases/2025/09/ftc-secures-historic-25-billion-settlement-against-amazon) (September 25, 2025) and [Action Against Adobe](https://www.ftc.gov/news-events/news/press-releases/2024/06/ftc-takes-action-against-adobe-executives-hiding-fees-preventing-consumers-easily-cancelling) (June 17, 2024).
 - U.S. Department of Justice. [Adobe $150 Million ROSCA Settlement](https://www.justice.gov/opa/pr/adobe-agrees-150-million-settlement-and-injunction-resolve-alleged-violations-restore-online) (March 13, 2026).
